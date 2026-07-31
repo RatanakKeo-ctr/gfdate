@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>An Invitation, Just For You</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+
+/* ============================================================
+   CONFIG-DRIVEN CONTENT LIVES IN THE JS BELOW.
+   All copy here is layout/decoration only.
+   ============================================================ */
+
+:root{
+  --ink:        #2d1b2e;   /* deep aubergine, near-black */
+  --wine:       #7a2e42;   /* deep wine red */
+  --rose:       #e8a0b4;   /* dusty rose */
+  --rose-deep:  #c96a86;
+  --blush:      #fbe4e8;   /* pale blush */
+  --paper:      #fdf3e7;   /* warm letter paper */
+  --gold:       #c9a15a;   /* antique gold, wax seal */
+  --gold-dark:  #a9803f;
+  --shadow:     rgba(45, 27, 46, 0.25);
+  --focus:      #7a2e42;
+}
+
+*{ box-sizing: border-box; }
+
+html,body{
+  margin:0; padding:0; min-height:100%;
+  font-family:'Quicksand', sans-serif;
+  color: var(--ink);
+  background: radial-gradient(ellipse at top, #3d2438 0%, var(--ink) 55%, #1c1019 100%);
+  overflow-x:hidden;
+}
+
+body{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding: 32px 16px;
+  position:relative;
+}
+
+/* -------------------- ambient floating hearts -------------------- */
+#heart-field{
+  position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden;
+}
+.floaty{
+  position:absolute; bottom:-10%;
+  color: rgba(232,160,180,0.35);
+  font-size: 20px;
+  animation: floatUp linear infinite;
+  will-change: transform;
+}
+@keyframes floatUp{
+  0%   { transform: translateY(0) translateX(0) rotate(0deg); opacity:0; }
+  10%  { opacity:1; }
+  90%  { opacity:1; }
+  100% { transform: translateY(-115vh) translateX(var(--drift,20px)) rotate(360deg); opacity:0; }
+}
+
+/* -------------------- scene wrapper -------------------- */
+.scene{ position:relative; z-index:1; width:100%; max-width:560px; }
+
+.card{
+  background: var(--paper);
+  border-radius: 18px;
+  box-shadow: 0 30px 60px var(--shadow), 0 2px 0 rgba(255,255,255,0.4) inset;
+  padding: 44px 38px 38px;
+  position:relative;
+  overflow:hidden;
+}
+.card::before{ /* subtle paper texture stripes */
+  content:"";
+  position:absolute; inset:0;
+  background: repeating-linear-gradient( 180deg, rgba(122,46,66,0.02) 0px, rgba(122,46,66,0.02) 1px, transparent 1px, transparent 26px);
+  pointer-events:none;
+}
+
+.eyebrow{
+  font-family:'Dancing Script', cursive;
+  font-size: 1.4rem;
+  color: var(--wine);
+  margin: 0 0 6px;
+}
+
+h1{
+  font-family:'Playfair Display', serif;
+  font-weight:700;
+  font-size: 2.1rem;
+  line-height:1.15;
+  margin: 0 0 14px;
+  color: var(--ink);
+}
+
+.sub{
+  font-size: 1rem;
+  line-height:1.6;
+  color:#5a4552;
+  margin: 0 0 8px;
+}
+
+/* ============================================================
+   ENVELOPE (Scene 1)
+   ============================================================ */
+#envelope-scene{ text-align:center; }
+
+.envelope-wrap{
+  perspective: 1200px;
+  width: 100%;
+  max-width: 320px;
+  margin: 18px auto 28px;
+}
+
+.envelope{
+  position:relative;
+  width:100%;
+  padding-top: 66%;
+  cursor:pointer;
+  filter: drop-shadow(0 20px 34px var(--shadow));
+}
+
+.env-body{
+  position:absolute; inset:0;
+  background: linear-gradient(160deg, #f6dbe2, #eec3ce);
+  border-radius: 6px;
+  border: 1px solid rgba(122,46,66,0.15);
+}
+.env-body::after{ /* inner V fold lines */
+  content:"";
+  position:absolute; inset:0;
+  background:
+    linear-gradient(135deg, transparent 49.4%, rgba(122,46,66,0.10) 50%, transparent 50.6%),
+    linear-gradient(45deg, transparent 49.4%, rgba(122,46,66,0.10) 50%, transparent 50.6%);
+}
+
+.env-flap{
+  position:absolute;
+  top:0; left:0; width:100%; height:56%;
+  background: linear-gradient(160deg, #eec3ce, #e2a9ba);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center;
+  transform: rotateX(0deg);
+  transition: transform 0.9s cubic-bezier(.6,.05,.28,1);
+  z-index: 3;
+}
+
+.seal{
+  position:absolute;
+  top: 46%; left:50%;
+  transform: translate(-50%,-50%) scale(1);
+  width: 54px; height:54px;
+  border-radius:50%;
+  background: radial-gradient(circle at 35% 30%, #e0b876, var(--gold) 55%, var(--gold-dark) 100%);
+  display:flex; align-items:center; justify-content:center;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.35), inset 0 2px 3px rgba(255,255,255,0.5);
+  z-index: 4;
+  transition: transform 0.5s ease, opacity 0.5s ease;
+}
+.seal svg{ width:24px; height:24px; fill:#5c2a1a; opacity:0.85; }
+
+.envelope.open .env-flap{ transform: rotateX(180deg); }
+.envelope.open .seal{ opacity:0; transform: translate(-50%,-50%) scale(0.4); }
+
+.letter-peek{
+  position:absolute;
+  left: 6%; right:6%; bottom: -4%;
+  height: 70%;
+  background: var(--paper);
+  border-radius: 4px 4px 0 0;
+  box-shadow: 0 -2px 6px rgba(0,0,0,0.08);
+  transform: translateY(90%);
+  transition: transform 0.7s cubic-bezier(.2,.7,.3,1) 0.25s;
+  z-index:2;
+}
+.envelope.open .letter-peek{ transform: translateY(8%); }
+
+.tap-hint{
+  font-size:0.85rem;
+  letter-spacing:0.06em;
+  text-transform:uppercase;
+  color: rgba(251,228,232,0.65);
+  margin-top: 6px;
+}
+
+/* ============================================================
+   INVITATION FORM (Scene 2)
+   ============================================================ */
+#invite-scene{ display:none; }
+#invite-scene.active{ display:block; animation: riseIn 0.6s cubic-bezier(.2,.7,.3,1); }
+
+@keyframes riseIn{
+  from{ opacity:0; transform: translateY(18px); }
+  to{ opacity:1; transform: translateY(0); }
+}
+
+.date-pill{
+  display:inline-block;
+  background: var(--blush);
+  color: var(--wine);
+  font-weight:700;
+  font-size:0.85rem;
+  letter-spacing:0.04em;
+  padding: 6px 14px;
+  border-radius: 999px;
+  margin-bottom: 16px;
+}
+
+fieldset{
+  border:none; padding:0; margin: 22px 0 0;
+}
+legend{
+  font-family:'Playfair Display', serif;
+  font-weight:600;
+  font-size:1.05rem;
+  color: var(--wine);
+  margin-bottom:10px;
+  padding:0;
+}
+
+.option-grid{
+  display:grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.option{
+  position:relative;
+}
+.option input{
+  position:absolute; opacity:0; inset:0; margin:0; cursor:pointer;
+}
+.option label{
+  display:flex; flex-direction:column; gap:2px;
+  border: 1.5px solid rgba(122,46,66,0.18);
+  background: #fff8f1;
+  border-radius: 12px;
+  padding: 12px 12px;
+  cursor:pointer;
+  transition: border-color 0.2s, background 0.2s, transform 0.15s;
+}
+.option label .emo{ font-size:1.3rem; }
+.option label .name{ font-weight:700; font-size:0.92rem; color: var(--ink); }
+.option label .desc{ font-size:0.76rem; color:#7a6871; }
+
+.option input:checked + label{
+  border-color: var(--rose-deep);
+  background: var(--blush);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(122,46,66,0.15);
+}
+.option input:focus-visible + label{
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.custom-row{ margin-top:10px; }
+
+input[type="text"], input[type="time"], textarea{
+  width:100%;
+  font-family:'Quicksand', sans-serif;
+  font-size:0.95rem;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(122,46,66,0.18);
+  background:#fff8f1;
+  color: var(--ink);
+}
+input[type="text"]:focus, input[type="time"]:focus, textarea:focus{
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+  border-color: var(--rose-deep);
+}
+textarea{ resize: vertical; min-height: 84px; font-family:inherit; }
+
+.row-2{
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width:420px){ .row-2{ grid-template-columns: 1fr; } }
+
+label.field-label{
+  display:block;
+  font-size:0.82rem;
+  font-weight:700;
+  color: var(--wine);
+  margin-bottom:6px;
+}
+
+.send-btn{
+  margin-top:26px;
+  width:100%;
+  border:none;
+  cursor:pointer;
+  background: linear-gradient(135deg, var(--rose-deep), var(--wine));
+  color: var(--blush);
+  font-family:'Quicksand', sans-serif;
+  font-weight:700;
+  font-size:1.02rem;
+  letter-spacing:0.02em;
+  padding: 15px 20px;
+  border-radius: 14px;
+  box-shadow: 0 12px 24px rgba(122,46,66,0.35);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.send-btn:hover{ transform: translateY(-2px); box-shadow: 0 16px 30px rgba(122,46,66,0.42); }
+.send-btn:active{ transform: translateY(0); }
+.send-btn:focus-visible{ outline: 2px solid var(--focus); outline-offset:3px; }
+
+.hint-error{
+  color:#a4243b; font-size:0.82rem; margin-top:8px; display:none;
+}
+
+/* ============================================================
+   CONFIRMATION (Scene 3)
+   ============================================================ */
+#confirm-scene{ display:none; text-align:center; }
+#confirm-scene.active{ display:block; animation: riseIn 0.6s cubic-bezier(.2,.7,.3,1); }
+
+.stamp-heart{
+  width: 72px; height:72px;
+  margin: 0 auto 16px;
+  border-radius:50%;
+  background: radial-gradient(circle at 35% 30%, #f3c9d4, var(--rose-deep) 60%, var(--wine) 100%);
+  display:flex; align-items:center; justify-content:center;
+  box-shadow: 0 10px 22px rgba(122,46,66,0.35);
+  animation: pop 0.55s cubic-bezier(.34,1.56,.64,1);
+}
+.stamp-heart svg{ width:34px; height:34px; fill: var(--blush); }
+@keyframes pop{ 0%{ transform:scale(0); } 70%{ transform:scale(1.12); } 100%{ transform:scale(1); } }
+
+.summary{
+  text-align:left;
+  background: var(--blush);
+  border-radius: 14px;
+  padding: 18px 20px;
+  margin: 20px 0;
+  font-size:0.92rem;
+  line-height:1.7;
+}
+.summary b{ color: var(--wine); }
+
+.mail-btn{
+  display:inline-block;
+  text-decoration:none;
+  margin-top:6px;
+  width:100%;
+  text-align:center;
+  background: var(--ink);
+  color: var(--blush);
+  font-weight:700;
+  padding: 14px 20px;
+  border-radius: 14px;
+  box-shadow: 0 12px 24px rgba(0,0,0,0.28);
+  transition: transform 0.15s ease;
+}
+.mail-btn:hover{ transform: translateY(-2px); }
+
+.small-note{
+  font-size:0.78rem;
+  color:#8a7581;
+  margin-top: 14px;
+}
+
+/* -------------------- confetti hearts burst -------------------- */
+#burst-field{
+  position:fixed; inset:0; pointer-events:none; z-index:5; overflow:hidden;
+}
+.burst-heart{
+  position:absolute;
+  top: 50%; left:50%;
+  font-size: 22px;
+  opacity:0;
+  animation: burst 1.4s ease-out forwards;
+}
+@keyframes burst{
+  0%{ transform: translate(-50%,-50%) scale(0.3); opacity:1; }
+  100%{ transform: translate(calc(-50% + var(--bx,0px)), calc(-50% + var(--by,0px))) scale(1) rotate(var(--br,0deg)); opacity:0; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .floaty, .burst-heart{ animation: none !important; display:none; }
+  .env-flap, .letter-peek, .seal{ transition: none !important; }
+  #invite-scene.active, #confirm-scene.active{ animation:none !important; }
+}
+</style>
+</head>
+<body>
+
+<div id="heart-field" aria-hidden="true"></div>
+<div id="burst-field" aria-hidden="true"></div>
+
+<div class="scene">
+
+  <!-- SCENE 1: ENVELOPE -->
+  <section id="envelope-scene" class="card">
+    <p class="eyebrow">Happy National Girlfriend Day</p>
+    <h1 id="env-heading">You've got a letter.</h1>
+    <p class="sub">Tap the envelope to open it.</p>
+
+    <div class="envelope-wrap">
+      <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Open the envelope">
+        <div class="env-body"></div>
+        <div class="letter-peek"></div>
+        <div class="env-flap"></div>
+        <div class="seal">
+          <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.7-10-9C.3 8.6 1.6 5 5 4.3 7.2 3.9 9.2 5 10 6.7 10.8 5 12.8 3.9 15 4.3c3.4.7 4.7 4.3 3 7.7-2.5 4.3-10 9-10 9z"/></svg>
+        </div>
+      </div>
+    </div>
+    <p class="tap-hint">tap to open</p>
+  </section>
+
+  <!-- SCENE 2: INVITATION FORM -->
+  <section id="invite-scene" class="card">
+    <p class="eyebrow" id="invite-eyebrow">A little invitation</p>
+    <h1 id="invite-heading">Want to hang out tomorrow?</h1>
+    <div class="date-pill" id="date-pill">Tomorrow</div>
+    <p class="sub" id="invite-sub"></p>
+
+    <form id="invite-form" novalidate>
+      <fieldset>
+        <legend>Where should we eat?</legend>
+        <div class="option-grid" id="restaurant-options"></div>
+        <div class="custom-row">
+          <label class="field-label" for="custom-place">Or type your own idea</label>
+          <input type="text" id="custom-place" name="custom-place" placeholder="e.g. that ramen place on 5th st.">
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>What do you want to do?</legend>
+        <textarea id="activity" name="activity" placeholder="Tell me anything — a walk, a movie, staying in, whatever sounds fun to you 💕" required></textarea>
+      </fieldset>
+
+      <fieldset>
+        <legend>When works for you?</legend>
+        <div class="row-2">
+          <div>
+            <label class="field-label" for="time-input">Time</label>
+            <input type="time" id="time-input" name="time-input" required>
+          </div>
+          <div>
+            <label class="field-label" for="note-input">A note for me (optional)</label>
+            <input type="text" id="note-input" name="note-input" placeholder="anything you want to add">
+          </div>
+        </div>
+      </fieldset>
+
+      <p class="hint-error" id="form-error">Pick a time and tell me what you'd like to do first 💛</p>
+      <button type="submit" class="send-btn">Send my answer 💌</button>
+    </form>
+  </section>
+
+  <!-- SCENE 3: CONFIRMATION -->
+  <section id="confirm-scene" class="card">
+    <div class="stamp-heart">
+      <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.7-10-9C.3 8.6 1.6 5 5 4.3 7.2 3.9 9.2 5 10 6.7 10.8 5 12.8 3.9 15 4.3c3.4.7 4.7 4.3 3 7.7-2.5 4.3-10 9-10 9z"/></svg>
+    </div>
+    <h1 id="confirm-heading">It's a date 🎉</h1>
+    <p class="sub" id="confirm-sub"></p>
+    <div class="summary" id="summary-box"></div>
+    <a href="#" id="mail-link" class="mail-btn">Email this to them 💌</a>
+    <p class="small-note">This opens your email app with everything filled in — just hit send.</p>
+  </section>
+
+</div>
+
+<script>
+/* ============================================================
+   CONFIG — edit this to make it yours
+   ============================================================ */
+const CONFIG = {
+  yourName: "Ratanak",              // your name, shown in the letter
+  herName: "",                      // leave blank for a generic "you", or fill in her name
+  yourEmail: "you@example.com",     // <-- CHANGE THIS: her answer gets emailed here
+  restaurants: [
+    { name: "Sushi Night",     emoji: "🍣", desc: "Fresh rolls & sake" },
+    { name: "Italian Bistro",  emoji: "🍝", desc: "Pasta by candlelight" },
+    { name: "Korean BBQ",      emoji: "🥩", desc: "Grill it ourselves" },
+    { name: "Boba & Bites",    emoji: "🧋", desc: "Casual and sweet" },
+    { name: "Surprise Me",     emoji: "🎲", desc: "You pick, I trust you" }
+  ]
+};
+
+/* ---------- greeting helpers ---------- */
+const heading = document.getElementById('invite-heading');
+const inviteSub = document.getElementById('invite-sub');
+const confirmSub = document.getElementById('confirm-sub');
+const namePart = CONFIG.herName ? CONFIG.herName + ', want' : 'Want';
+heading.textContent = `${namePart} to hang out tomorrow?`;
+inviteSub.textContent = `From ${CONFIG.yourName}, just for National Girlfriend Day. Pick whatever sounds good — this is your call.`;
+
+/* ---------- tomorrow's date, human readable ---------- */
+function formatTomorrow(){
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  return d.toLocaleDateString(undefined, { weekday:'long', month:'long', day:'numeric' });
+}
+document.getElementById('date-pill').textContent = formatTomorrow();
+
+/* ---------- build restaurant option cards from CONFIG ---------- */
+const grid = document.getElementById('restaurant-options');
+CONFIG.restaurants.forEach((r, i) => {
+  const id = 'rest-' + i;
+  const wrap = document.createElement('div');
+  wrap.className = 'option';
+  wrap.innerHTML = `
+    <input type="radio" name="restaurant" id="${id}" value="${r.name}">
+    <label for="${id}">
+      <span class="emo">${r.emoji}</span>
+      <span class="name">${r.name}</span>
+      <span class="desc">${r.desc}</span>
+    </label>`;
+  grid.appendChild(wrap);
+});
+
+/* ---------- ambient floating hearts ---------- */
+const heartField = document.getElementById('heart-field');
+const HEART_GLYPHS = ['♡','♥'];
+function spawnFloaty(){
+  const el = document.createElement('span');
+  el.className = 'floaty';
+  el.textContent = HEART_GLYPHS[Math.floor(Math.random()*HEART_GLYPHS.length)];
+  const left = Math.random()*100;
+  const duration = 9 + Math.random()*8;
+  const size = 14 + Math.random()*16;
+  const drift = (Math.random()*140 - 70) + 'px';
+  el.style.left = left + 'vw';
+  el.style.fontSize = size + 'px';
+  el.style.animationDuration = duration + 's';
+  el.style.setProperty('--drift', drift);
+  heartField.appendChild(el);
+  setTimeout(() => el.remove(), duration*1000 + 200);
+}
+for(let i=0;i<6;i++) setTimeout(spawnFloaty, i*900);
+setInterval(spawnFloaty, 1400);
+
+/* ---------- envelope open interaction ---------- */
+const envelope = document.getElementById('envelope');
+const envelopeScene = document.getElementById('envelope-scene');
+const inviteScene = document.getElementById('invite-scene');
+
+function openEnvelope(){
+  if(envelope.classList.contains('open')) return;
+  envelope.classList.add('open');
+  setTimeout(() => {
+    envelopeScene.style.display = 'none';
+    inviteScene.classList.add('active');
+    document.getElementById('time-input').focus({preventScroll:false});
+  }, 950);
+}
+envelope.addEventListener('click', openEnvelope);
+envelope.addEventListener('keydown', (e) => {
+  if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openEnvelope(); }
+});
+
+/* ---------- heart burst confetti ---------- */
+const burstField = document.getElementById('burst-field');
+function heartBurst(count=26){
+  const centerX = window.innerWidth/2;
+  const centerY = window.innerHeight/2;
+  for(let i=0;i<count;i++){
+    const el = document.createElement('span');
+    el.className = 'burst-heart';
+    el.textContent = Math.random() > 0.5 ? '💗' : '💕';
+    const angle = Math.random()*Math.PI*2;
+    const dist = 120 + Math.random()*260;
+    el.style.setProperty('--bx', Math.cos(angle)*dist + 'px');
+    el.style.setProperty('--by', Math.sin(angle)*dist + 'px');
+    el.style.setProperty('--br', (Math.random()*360-180) + 'deg');
+    el.style.left = centerX + 'px';
+    el.style.top = centerY + 'px';
+    el.style.animationDelay = (Math.random()*0.15) + 's';
+    burstField.appendChild(el);
+    setTimeout(() => el.remove(), 1800);
+  }
+}
+
+/* ---------- form submit -> summary + mailto ---------- */
+const form = document.getElementById('invite-form');
+const formError = document.getElementById('form-error');
+const confirmScene = document.getElementById('confirm-scene');
+const summaryBox = document.getElementById('summary-box');
+const mailLink = document.getElementById('mail-link');
+
+function pickedRestaurant(){
+  const custom = document.getElementById('custom-place').value.trim();
+  if(custom) return custom;
+  const checked = form.querySelector('input[name="restaurant"]:checked');
+  return checked ? checked.value : '';
+}
+
+function formatTime(value){
+  if(!value) return '';
+  const [h, m] = value.split(':').map(Number);
+  const period = h >= 12 ? 'PM' : 'AM';
+  const hour12 = ((h % 12) || 12);
+  return `${hour12}:${String(m).padStart(2,'0')} ${period}`;
+}
+
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+
+  const activity = document.getElementById('activity').value.trim();
+  const time = document.getElementById('time-input').value;
+  const note = document.getElementById('note-input').value.trim();
+  const place = pickedRestaurant();
+
+  if(!activity || !time){
+    formError.style.display = 'block';
+    return;
+  }
+  formError.style.display = 'none';
+
+  const dateStr = formatTomorrow();
+  const timeStr = formatTime(time);
+
+  summaryBox.innerHTML = `
+    <div><b>When:</b> ${dateStr} at ${timeStr}</div>
+    ${place ? `<div><b>Where:</b> ${place}</div>` : ''}
+    <div><b>What she wants to do:</b> ${activity}</div>
+    ${note ? `<div><b>Note:</b> ${note}</div>` : ''}
+  `;
+
+  const subject = encodeURIComponent(`Yes to tomorrow 💕 — ${dateStr}`);
+  const bodyLines = [
+    `Hey ${CONFIG.yourName},`,
+    ``,
+    `Here's my answer for tomorrow:`,
+    ``,
+    `When: ${dateStr} at ${timeStr}`,
+    place ? `Where: ${place}` : null,
+    `What I want to do: ${activity}`,
+    note ? `Note: ${note}` : null,
+    ``,
+    `Can't wait 💗`
+  ].filter(Boolean).join('\n');
+  mailLink.href = `mailto:${CONFIG.yourEmail}?subject=${subject}&body=${encodeURIComponent(bodyLines)}`;
+
+  inviteScene.classList.remove('active');
+  confirmScene.classList.add('active');
+  confirmSub.textContent = `Sent from ${CONFIG.herName || 'her'} to ${CONFIG.yourName}. See you tomorrow.`;
+  heartBurst();
+});
+</script>
+</body>
+</html>
